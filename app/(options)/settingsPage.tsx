@@ -15,6 +15,7 @@ import useMyStore from '@/store/store'
 import { router } from 'expo-router'
 import * as Link from 'expo-linking'
 import { ScrollView } from 'react-native-gesture-handler'
+import Constants from 'expo-constants'
 
 const APP_STORE_ID = '6745219755'
 const PLAY_STORE_ID = 'com.toolboxal.fsPal'
@@ -114,7 +115,7 @@ const settingsPage = () => {
           marginVertical: 5,
         }}
       >
-        version 1.8.1
+        version {Constants.expoConfig?.version ?? '2.0.0'}
       </Text>
       {Platform.OS === 'ios' && (
         <Pressable

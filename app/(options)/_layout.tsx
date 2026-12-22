@@ -1,10 +1,19 @@
-import { Pressable, Text } from 'react-native'
+import { Platform, Pressable, Text } from 'react-native'
 import { router, Stack } from 'expo-router'
 import { Colors } from '@/constants/Colors'
 import { useTranslations } from '../_layout'
 
 const OptionsLayout = () => {
   const i18n = useTranslations()
+
+  const closeOptions = () => {
+    if (router.canGoBack()) {
+      router.back()
+    } else {
+      router.replace('/(tabs)')
+    }
+  }
+
   return (
     <Stack>
       <Stack.Screen
@@ -22,24 +31,35 @@ const OptionsLayout = () => {
             backgroundColor: Colors.primary50,
           },
           headerTintColor: Colors.primary600,
-          headerRight: () => (
-            <Pressable
-              onPress={() => {
-                router.back()
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: 'IBM-Regular',
-                  color: Colors.primary600,
-                }}
-              >
-                {i18n.t('options.closeBtn')}
-              </Text>
-            </Pressable>
-          ),
+          headerBackVisible: false,
+          headerRight:
+            Platform.OS === 'ios'
+              ? undefined
+              : () => (
+                  <Pressable onPress={closeOptions}>
+                    <Text
+                      style={{
+                        fontFamily: 'IBM-Regular',
+                        color: Colors.primary600,
+                      }}
+                    >
+                      {i18n.t('options.closeBtn')}
+                    </Text>
+                  </Pressable>
+                ),
         }}
-      />
+      >
+        {Platform.OS === 'ios' && (
+          <Stack.Toolbar placement="right">
+            <Stack.Toolbar.Button
+              tintColor={Colors.primary600}
+              onPress={closeOptions}
+            >
+              {i18n.t('options.closeBtn')}
+            </Stack.Toolbar.Button>
+          </Stack.Toolbar>
+        )}
+      </Stack.Screen>
       <Stack.Screen
         name="readmePage"
         options={{

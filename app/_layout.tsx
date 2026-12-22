@@ -2,7 +2,7 @@ import { useRouter, Stack } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { View, Pressable, Platform, Appearance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ThemeProvider, DefaultTheme } from '@react-navigation/native'
+import { ThemeProvider, DefaultTheme } from 'expo-router/react-navigation'
 import Text from '@/components/Text'
 import TextInput from '@/components/TextInput'
 
@@ -69,6 +69,28 @@ const RootLayout = () => {
   const { bottom } = useSafeAreaInsets()
 
   const router = useRouter()
+
+  const goBackFromRecord = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back()
+    } else {
+      router.replace('/(tabs)')
+    }
+  }, [router])
+
+  const renderRecordBackButton = (label: string) => (
+    <Pressable onPress={goBackFromRecord} hitSlop={16}>
+      <Text
+        style={{
+          fontFamily: 'IBM-Regular',
+          fontSize: 18,
+          color: Colors.primary600,
+        }}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  )
 
   i18n.enableFallback = true
   i18n.locale = lang
@@ -168,30 +190,24 @@ const RootLayout = () => {
                         backgroundColor: Colors.primary50,
                       },
                       headerTintColor: Colors.primary600,
-                      headerLeft: () => (
-                        <Pressable
-                          onPress={() => {
-                            if (router.canGoBack()) {
-                              router.back()
-                            } else {
-                              router.replace('/(tabs)')
-                            }
-                          }}
-                          hitSlop={16}
-                        >
-                          <Text
-                            style={{
-                              fontFamily: 'IBM-Regular',
-                              fontSize: 18,
-                              color: Colors.primary600,
-                            }}
-                          >
-                            {i18n.t('form.tabHeaderLeft')}
-                          </Text>
-                        </Pressable>
-                      ),
+                      headerBackVisible: false,
+                      headerLeft:
+                        Platform.OS === 'ios'
+                          ? undefined
+                          : () => renderRecordBackButton(i18n.t('form.tabHeaderLeft')),
                     }}
-                  />
+                  >
+                    {Platform.OS === 'ios' && (
+                      <Stack.Toolbar placement="left">
+                        <Stack.Toolbar.Button
+                          tintColor={Colors.primary600}
+                          onPress={goBackFromRecord}
+                        >
+                          {i18n.t('form.tabHeaderLeft')}
+                        </Stack.Toolbar.Button>
+                      </Stack.Toolbar>
+                    )}
+                  </Stack.Screen>
                   <Stack.Screen
                     name="editPage"
                     options={{
@@ -207,30 +223,24 @@ const RootLayout = () => {
                         backgroundColor: Colors.primary50,
                       },
                       headerTintColor: Colors.primary600,
-                      headerLeft: () => (
-                        <Pressable
-                          onPress={() => {
-                            if (router.canGoBack()) {
-                              router.back()
-                            } else {
-                              router.replace('/(tabs)')
-                            }
-                          }}
-                          hitSlop={16}
-                        >
-                          <Text
-                            style={{
-                              fontFamily: 'IBM-Regular',
-                              fontSize: 18,
-                              color: Colors.primary600,
-                            }}
-                          >
-                            {i18n.t('editForm.tabHeaderLeft')}
-                          </Text>
-                        </Pressable>
-                      ),
+                      headerBackVisible: false,
+                      headerLeft:
+                        Platform.OS === 'ios'
+                          ? undefined
+                          : () => renderRecordBackButton(i18n.t('editForm.tabHeaderLeft')),
                     }}
-                  />
+                  >
+                    {Platform.OS === 'ios' && (
+                      <Stack.Toolbar placement="left">
+                        <Stack.Toolbar.Button
+                          tintColor={Colors.primary600}
+                          onPress={goBackFromRecord}
+                        >
+                          {i18n.t('editForm.tabHeaderLeft')}
+                        </Stack.Toolbar.Button>
+                      </Stack.Toolbar>
+                    )}
+                  </Stack.Screen>
 
                   <Stack.Screen
                     name="(options)"
@@ -240,29 +250,12 @@ const RootLayout = () => {
                     name="remindersPage"
                     options={{
                       presentation: 'modal',
-                      headerShown: true,
+                      headerShown: Platform.OS === 'ios',
                       headerTitle: 'notes',
-                      gestureEnabled: false,
-                      headerStyle: {
-                        backgroundColor: Colors.primary50,
-                      },
+                      headerBackVisible: false,
+                      headerStyle: { backgroundColor: Colors.primary50 },
                       headerTintColor: Colors.primary600,
-                      headerRight: () => (
-                        <Pressable
-                          onPress={() => {
-                            router.dismiss()
-                          }}
-                        >
-                          <Text
-                            style={{
-                              fontFamily: 'IBM-Regular',
-                              color: Colors.primary600,
-                            }}
-                          >
-                            {i18n.t('options.closeBtn')}
-                          </Text>
-                        </Pressable>
-                      ),
+                      gestureEnabled: false,
                     }}
                   />
                 </Stack>

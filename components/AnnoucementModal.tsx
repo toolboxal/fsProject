@@ -13,6 +13,7 @@ import { Colors } from '@/constants/Colors'
 import EvilIcons from '@expo/vector-icons/EvilIcons'
 import { useTranslations } from '@/app/_layout'
 import { Linking } from 'react-native'
+import Constants from 'expo-constants'
 
 interface AnnoucementModalProps {
   visible: boolean
@@ -69,10 +70,10 @@ const AnnoucementModal = ({ visible, onClose }: AnnoucementModalProps) => {
                   },
                 ]}
               >
-                version 1.7.0
+                version {Constants.expoConfig?.version ?? '2.0.0'}
               </Text>
               <Text style={[styles.headerTxt, { color: Colors.primary600 }]}>
-                Adjust records directly from the map
+                What's new in FsPal 2.0
               </Text>
               {/* <Image
                 source={require('@/assets/images/announce1.jpeg')}
@@ -86,8 +87,9 @@ const AnnoucementModal = ({ visible, onClose }: AnnoucementModalProps) => {
               /> */}
 
               <Text style={styles.currentUserTxt}>
-                You can now add follow-ups, edit, share and delete records
-                without leaving the map.
+                Edit your saved notes and enjoy an updated record editing experience.
+                {Platform.OS === 'ios' &&
+                  ' The tab bar, toolbars and record details sheet have been refreshed with native iOS Liquid Glass controls.'}
               </Text>
               {/* <Text
                 style={[styles.currentUserTxt, { fontFamily: 'IBM-Italic' }]}

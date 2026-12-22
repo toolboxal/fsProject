@@ -1,4 +1,4 @@
-import { useCallback, useState, useLayoutEffect } from 'react'
+import { useCallback, useState } from 'react'
 import {
   StyleSheet,
   View,
@@ -10,14 +10,15 @@ import {
   RefreshControl,
 } from 'react-native'
 import Text from '@/components/Text'
-import { useNavigation, useRouter } from 'expo-router'
-import * as Calendar from 'expo-calendar'
+import { useRouter } from 'expo-router'
+import * as Calendar from 'expo-calendar/legacy'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import * as Haptics from 'expo-haptics'
 import { useQuery } from '@tanstack/react-query'
 import { storage } from '@/store/storage'
 import { Colors } from '@/constants/Colors'
-import { FontAwesome6 } from '@expo/vector-icons'
+import TabHeaderActions from '@/components/TabHeaderActions'
+import NotesFloatingActionButton from '@/components/NotesFloatingActionButton'
 import { format, Locale } from 'date-fns'
 import { useTranslations } from '@/app/_layout'
 import { enUS, es, ja, zhCN, ptBR, fr, ko } from 'date-fns/locale'
@@ -92,8 +93,7 @@ async function createCalendarEvent() {
 
 const schedulePage = () => {
   const router = useRouter()
-  const navigation = useNavigation()
-  const { bottom, top } = useSafeAreaInsets()
+  const { bottom } = useSafeAreaInsets()
   const [refreshing, setRefreshing] = useState(false)
   const i18n = useTranslations()
   const lang = useMyStore((state) => state.language)
@@ -125,41 +125,26 @@ const schedulePage = () => {
     Platform.OS === 'android' ? bottom + 100 : 24
   const fabBottom = Platform.OS === 'android' ? 95 : 100
 
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerTitle: '',
-      headerShadowVisible: false,
-      headerStyle: {
-        backgroundColor: Colors.primary50,
-        height: top + 45,
-      },
-      headerLeft: () => (
-        <Pressable
-          style={styles.headerLeftBtn}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-            handleCreateCalendarEvent()
-          }}
-        >
-          <Text style={styles.btnTextLeft}>
-            {i18n.t('schedule.tabHeaderLeft')}
-          </Text>
-        </Pressable>
-      ),
-      headerRight: () => (
-        <Pressable
-          style={styles.headerRightBtn}
-          onPress={() => {
-            router.navigate('/(options)/optionsPage')
-          }}
-        >
-          <Text style={styles.btnTextRight}>
-            {i18n.t('schedule.tabHeaderRight')}
-          </Text>
-        </Pressable>
-      ),
-    })
-  }, [navigation, top, i18n, router, handleCreateCalendarEvent])
+  const newScheduleLabel = i18n.t('schedule.tabHeaderLeft')
+  const optionsLabel = i18n.t('schedule.tabHeaderRight')
+
+  const openNewSchedule = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    handleCreateCalendarEvent()
+  }, [handleCreateCalendarEvent])
+
+  const openOptions = useCallback(() => {
+    router.navigate('/(options)/optionsPage')
+  }, [router])
+
+  const headerActions = (
+    <TabHeaderActions
+      leftLabel={newScheduleLabel}
+      onLeftPress={openNewSchedule}
+      rightLabel={optionsLabel}
+      onRightPress={openOptions}
+    />
+  )
 
   // Format events into sections
   const formatEvents = () => {
@@ -176,6 +161,7 @@ const schedulePage = () => {
   if (isLoading) {
     return (
       <View style={styles.container}>
+        {headerActions}
         <ActivityIndicator size="large" color={Colors.emerald600} />
         <Text style={styles.noEvents}>Loading events...</Text>
       </View>
@@ -185,6 +171,7 @@ const schedulePage = () => {
   if (error) {
     return (
       <View style={styles.container}>
+        {headerActions}
         <Text style={styles.errorText}>
           Error:{' '}
           {error instanceof Error ? error.message : 'Failed to load events'}
@@ -207,6 +194,7 @@ const schedulePage = () => {
       collapsable={false}
       edges={Platform.OS === 'android' ? ['bottom'] : []}
     >
+      {headerActions}
       <Text style={styles.eventReminder}>
         {i18n.t('schedule.eventReminder')}
       </Text>
@@ -341,33 +329,17 @@ const schedulePage = () => {
           <Text style={styles.fyiTxt}>{i18n.t('schedule.fyiTxt')}</Text>
         )}
       </ScrollView>
-      <Pressable
+      <NotesFloatingActionButton
         style={{
-          position: 'fixed',
+          position: Platform.OS === 'ios' ? 'absolute' : 'fixed',
           bottom: fabBottom,
-          backgroundColor: Colors.emerald900,
-          borderRadius: 100,
-          borderWidth: 2,
-          borderColor: Colors.primary300,
-          opacity: 0.85,
-          width: 58,
-          height: 58,
           alignSelf: 'flex-end',
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
           marginRight: -5,
         }}
         onPress={() => {
           router.push('/remindersPage')
         }}
-      >
-        <FontAwesome6
-          name="pen-to-square"
-          size={24}
-          color={Colors.emerald400}
-        />
-      </Pressable>
+      />
     </SafeAreaView>
   )
 }
@@ -441,31 +413,6 @@ const styles = StyleSheet.create({
     borderLeftColor: Colors.primary200,
     borderBottomWidth: 2,
     borderBottomColor: Colors.primary200, // slightly lighter border for later events
-  },
-  headerLeftBtn: {
-    flexDirection: 'row',
-    gap: 3,
-    alignItems: 'center',
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    marginVertical: -8,
-  },
-  headerRightBtn: {
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    marginVertical: -8,
-  },
-  btnTextLeft: {
-    color: Colors.emerald800,
-    fontFamily: 'IBM-Medium',
-    fontSize: 18,
-    lineHeight: 20,
-  },
-  btnTextRight: {
-    color: Colors.emerald800,
-    fontFamily: 'IBM-Medium',
-    fontSize: 18,
-    lineHeight: 20,
   },
   fyiTxt: {
     marginTop: 20,

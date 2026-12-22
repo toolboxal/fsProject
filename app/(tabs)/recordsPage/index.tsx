@@ -9,8 +9,9 @@ import {
 import Text from '@/components/Text'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
-import { router, Stack } from 'expo-router'
+import { router, type NativeStackNavigationOptions } from 'expo-router'
 import { Colors } from '@/constants/Colors'
+import TabHeaderActions from '@/components/TabHeaderActions'
 
 import { useState, useEffect, useMemo, useCallback, useRef, memo } from 'react'
 import { FlashList } from '@shopify/flash-list'
@@ -27,7 +28,7 @@ import { TPersonWithTags, TTags } from '@/drizzle/schema'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { checkAndRequestReview } from '@/utils/storeReview'
 import DetailsModal from '@/components/DetailsModal'
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6'
+import NotesFloatingActionButton from '@/components/NotesFloatingActionButton'
 
 const filterOptions = [
   { type: 'all', label: 'All' },
@@ -269,6 +270,53 @@ const RecordsPage = () => {
     return typeof item === 'string' ? 'sectionHeader' : 'row'
   }, [])
 
+  const searchPlaceholder = i18n.t('records.searchBarPlaceholder')
+  const newRecordLabel = i18n.t('records.tabHeaderLeft')
+  const optionsLabel = i18n.t('records.tabHeaderRight')
+
+  const openNewRecord = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    router.navigate('/formPage')
+  }, [])
+
+  const openOptions = useCallback(() => {
+    router.navigate('/(options)/optionsPage')
+  }, [])
+
+  const headerOptions = useMemo<NativeStackNavigationOptions>(
+    () => ({
+      headerTitle: '',
+      headerStyle: { backgroundColor: Colors.primary50 },
+      headerSearchBarOptions: {
+        placement: 'stacked',
+        tintColor:
+          colorScheme === 'dark' ? Colors.primary400 : Colors.primary700,
+        textColor: Colors.primary700,
+        hintTextColor: Colors.primary500,
+        placeholder: searchPlaceholder,
+        barTintColor:
+          colorScheme === 'dark' ? Colors.primary300 : Colors.primary200,
+        headerIconColor: Colors.emerald900,
+        onChangeText: (event) => {
+          const text = event.nativeEvent.text.trim().toLowerCase()
+          if (searchTimeoutRef.current) {
+            clearTimeout(searchTimeoutRef.current)
+          }
+          searchTimeoutRef.current = setTimeout(() => {
+            setDebouncedSearchQuery(text)
+          }, 180)
+        },
+        onCancelButtonPress: () => {
+          if (searchTimeoutRef.current) {
+            clearTimeout(searchTimeoutRef.current)
+          }
+          setDebouncedSearchQuery('')
+        },
+      },
+    }),
+    [colorScheme, searchPlaceholder],
+  )
+
   // console.log('recordsPage render')
 
   return (
@@ -280,66 +328,12 @@ const RecordsPage = () => {
       }
     >
       <StatusBar style="dark" />
-      <Stack.Screen
-        options={{
-          headerTitle: '',
-          headerStyle: {
-            backgroundColor: Colors.primary50,
-            // height: top + 45,
-          },
-          headerSearchBarOptions: {
-            placement: 'stacked',
-            tintColor:
-              colorScheme === 'dark' ? Colors.primary400 : Colors.primary700,
-            textColor: Colors.primary700,
-            hintTextColor: Colors.primary500,
-            placeholder: i18n.t('records.searchBarPlaceholder'),
-            barTintColor:
-              colorScheme === 'dark' ? Colors.primary300 : Colors.primary200,
-            headerIconColor: Colors.emerald900,
-            onChangeText: (event) => {
-              const text = event.nativeEvent.text.trim().toLowerCase()
-              if (searchTimeoutRef.current) {
-                clearTimeout(searchTimeoutRef.current)
-              }
-              searchTimeoutRef.current = setTimeout(() => {
-                setDebouncedSearchQuery(text)
-              }, 180)
-            },
-            onCancelButtonPress: () => {
-              if (searchTimeoutRef.current) {
-                clearTimeout(searchTimeoutRef.current)
-              }
-              setDebouncedSearchQuery('')
-            },
-          },
-          headerLeft: () => (
-            <Pressable
-              style={styles.headerLeftBtn}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-                router.navigate('/formPage')
-              }}
-            >
-              <Text style={styles.btnTextLeft}>
-                {i18n.t('records.tabHeaderLeft')}
-              </Text>
-            </Pressable>
-          ),
-          headerRight: () => (
-            <Pressable
-              style={styles.headerRightBtn}
-              onPress={() => {
-                // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-                router.navigate('/optionsPage')
-              }}
-            >
-              <Text style={styles.btnTextRight}>
-                {i18n.t('records.tabHeaderRight')}
-              </Text>
-            </Pressable>
-          ),
-        }}
+      <TabHeaderActions
+        options={headerOptions}
+        leftLabel={newRecordLabel}
+        onLeftPress={openNewRecord}
+        rightLabel={optionsLabel}
+        onRightPress={openOptions}
       />
 
       {persons === undefined || persons.length === 0 ? (
@@ -395,33 +389,17 @@ const RecordsPage = () => {
         setModalVisible={setModalVisible}
         personId={selectedPersonId}
       />
-      <Pressable
+      <NotesFloatingActionButton
         style={{
           position: 'absolute',
           bottom: Platform.OS === 'android' ? 95 : 100,
-          backgroundColor: Colors.emerald900,
-          borderRadius: 100,
-          borderWidth: 2,
-          borderColor: Colors.primary300,
-          opacity: 0.85,
-          width: 58,
-          height: 58,
           alignSelf: 'flex-end',
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
           marginRight: 10,
         }}
         onPress={() => {
           router.push('/remindersPage')
         }}
-      >
-        <FontAwesome6
-          name="pen-to-square"
-          size={24}
-          color={Colors.emerald400}
-        />
-      </Pressable>
+      />
     </SafeAreaView>
   )
 }
@@ -471,31 +449,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.primary50,
     position: 'relative',
-  },
-  btnTextLeft: {
-    color: Colors.emerald800,
-    fontFamily: 'IBM-Medium',
-    fontSize: 18,
-    lineHeight: 20,
-  },
-  btnTextRight: {
-    color: Colors.emerald800,
-    fontFamily: 'IBM-Medium',
-    fontSize: 18,
-    lineHeight: 20,
-  },
-  headerLeftBtn: {
-    flexDirection: 'row',
-    gap: 3,
-    alignItems: 'center',
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    marginVertical: -8,
-  },
-  headerRightBtn: {
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    marginVertical: -8,
   },
   tag: {
     borderRadius: 8,

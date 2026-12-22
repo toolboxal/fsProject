@@ -2,27 +2,22 @@
   "expo": {
     "name": "FsPal",
     "slug": "fsProject",
-    "version": "1.8.1",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/images/splashscreen.png",
-      "backgroundColor": "#34D399",
-      "tabletSpacing": 0,
-      "supportsTablet": false,
-      "resizeMode": "contain"
-    },
     "ios": {
-      "buildNumber": "16",
       "supportsTablet": false,
       "bundleIdentifier": "com.toolboxal.fsProject",
+      "appleTeamId": "C2GV7H83QS",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Your current location will be used to locate the nearest records you create on your phone",
         "NSLocationAlwaysUsageDescription": "Your current location will be used to locate the nearest records you create on your phone",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Your current location will be used to locate the nearest records you create on your phone",
-        "LSApplicationQueriesSchemes": ["whatsapp"],
+        "LSApplicationQueriesSchemes": [
+          "whatsapp"
+        ],
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -81,12 +76,14 @@
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "26.0"
+            "deploymentTarget": "26.0",
+            "enableSceneSupport": true
           }
         }
       ],
       "./plugins/withMinIosDeploymentTarget.js",
-      "./plugins/withIosSceneDelegate.js"
+      "expo-sharing",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true

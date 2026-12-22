@@ -9,7 +9,7 @@ import { storage } from '@/store/storage'
 import MapLibreMap from '@/components/MapLibreMap'
 
 const appVersion = Constants.expoConfig?.version ?? '0.0.0'
-const ANNOUNCEMENT_VERSION = '1.7.0'
+const ANNOUNCEMENT_VERSION = '2.0.0'
 
 const MapsPage = () => {
   const [showAnnouncement, setShowAnnouncement] = useState(false)

@@ -33,10 +33,12 @@ import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
 import getCurrentLocation from '@/utils/getCurrentLoc'
 import { useTranslations } from '@/app/_layout'
-import { useIsFocused } from '@react-navigation/native'
+import { useIsFocused } from 'expo-router/react-navigation'
 import MapAnnotateModal from './MapAnnotateModal'
 import DetailsModal from './DetailsModal'
 import PersonMapCallout from './PersonMapCallout'
+import FloatingActionButton from './FloatingActionButton'
+import NotesFloatingActionButton from './NotesFloatingActionButton'
 import Foundation from '@expo/vector-icons/Foundation'
 import { X } from 'lucide-react-native'
 import { eq } from 'drizzle-orm'
@@ -634,7 +636,7 @@ const MapLibreMap = () => {
         <View
           style={[
             styles.tagsContainer,
-            { bottom: Platform.OS === 'android' ? 90 : bottom + 65 },
+            { bottom: Platform.OS === 'android' ? 90 : bottom + 25 },
           ]}
         >
           <FlatList
@@ -663,49 +665,61 @@ const MapLibreMap = () => {
       <View
         style={{
           position: 'absolute',
-          bottom: Platform.OS === 'ios' ? bottom + 140 : bottom + 110,
+          bottom: Platform.OS === 'ios' ? bottom + 100 : bottom + 110,
           right: 15,
           gap: 12,
         }}
       >
-        <Pressable
-          style={styles.addBtn}
+        <FloatingActionButton
+          label="Center map on current location"
+          systemImage="location.fill"
+          size={50}
+          tintColor={Colors.sky700}
+          fallbackStyle={styles.addBtn}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
             handleRefreshNavigation()
           }}
         >
           <Ionicons name="navigate" size={26} color={Colors.sky600} />
-        </Pressable>
-        <Pressable
-          style={styles.addBtn}
+        </FloatingActionButton>
+        <FloatingActionButton
+          label={i18n.t('records.tabHeaderLeft')}
+          systemImage="plus"
+          size={50}
+          prominent
+          tintColor={Colors.emerald700}
+          fallbackStyle={styles.addBtn}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
             router.navigate('/formPage')
           }}
         >
           <FontAwesome6 name="add" size={26} color={Colors.primary50} />
-        </Pressable>
-        <Pressable
-          style={[styles.addBtn, { backgroundColor: Colors.emerald900 }]}
+        </FloatingActionButton>
+        <NotesFloatingActionButton
+          size={50}
+          fallbackStyle={[styles.addBtn, { backgroundColor: Colors.emerald900 }]}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
             router.push('/remindersPage')
           }}
-        >
-          <FontAwesome6
-            name="pen-to-square"
-            size={24}
-            color={Colors.emerald400}
-          />
-        </Pressable>
+        />
       </View>
-      <Pressable
+      <FloatingActionButton
+        label={
+          showInfoPanel
+            ? i18n.t('options.closeBtn')
+            : i18n.t('options.infoHeader')
+        }
+        systemImage={showInfoPanel ? 'xmark' : 'info'}
+        size={44}
         style={{
           position: 'absolute',
           top: Platform.OS === 'ios' ? top + 3 : top + 40,
           right: 14,
-          // backgroundColor: Colors.sky300,
+        }}
+        fallbackStyle={{
           padding: 2,
           borderRadius: 100,
           borderWidth: 1,
@@ -722,12 +736,12 @@ const MapLibreMap = () => {
             color={Colors.primary950}
           />
         )}
-      </Pressable>
+      </FloatingActionButton>
       {showInfoPanel && (
         <View
           style={{
             position: 'absolute',
-            top: Platform.OS === 'ios' ? top + 45 : top + 80,
+            top: Platform.OS === 'ios' ? top + 57 : top + 80,
             right: 18,
             backgroundColor: Colors.primary900,
             padding: 12,

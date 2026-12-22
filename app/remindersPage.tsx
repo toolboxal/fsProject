@@ -25,27 +25,19 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { format } from 'date-fns'
-import { Tabs, useRouter } from 'expo-router'
-import { I18n } from 'i18n-js'
-import { en, es, ja, zh, ptBR, fr, ko } from '../constants/localizations'
+import { Stack, useRouter } from 'expo-router'
+import { useTranslations } from '@/app/_layout'
 import { useActionSheet } from '@expo/react-native-action-sheet'
 import { eq, desc } from 'drizzle-orm'
 import { toast } from 'sonner-native'
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 
-const i18n = new I18n({
-  en: en,
-  es: es,
-  ja: ja,
-  zh: zh,
-  ptBR: ptBR,
-  fr: fr,
-  ko: ko,
-})
+type NoteEditor = { mode: 'add' } | { mode: 'edit'; id: number }
 
 const remindersPage = () => {
   const router = useRouter()
-  const [showAddModal, setShowAddModal] = useState(false)
+  const i18n = useTranslations()
+  const [editor, setEditor] = useState<NoteEditor | null>(null)
   const queryClient = useQueryClient()
   const inputRef = useRef<RNTextInput>(null)
 
@@ -60,7 +52,7 @@ const remindersPage = () => {
     handleSubmit,
     reset,
     setError,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
       reminder: '',
@@ -72,18 +64,19 @@ const remindersPage = () => {
   const opacity = useSharedValue(0)
 
   useEffect(() => {
-    if (showAddModal) {
+    if (editor) {
       height.value = withTiming(150, { duration: 300 })
       opacity.value = withTiming(1, { duration: 300 })
       // Focus the input after animation starts
-      setTimeout(() => {
+      const focusTimeout = setTimeout(() => {
         inputRef.current?.focus()
       }, 100)
+      return () => clearTimeout(focusTimeout)
     } else {
       height.value = withTiming(0, { duration: 300 })
       opacity.value = withTiming(0, { duration: 300 })
     }
-  }, [showAddModal])
+  }, [editor])
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
@@ -101,7 +94,23 @@ const remindersPage = () => {
     }
   })
 
+  const closeEditor = (discardDraft = true) => {
+    if (discardDraft) reset()
+    setEditor(null)
+    Keyboard.dismiss()
+  }
+
+  const toggleEditor = () => {
+    if (editor) {
+      closeEditor(editor.mode === 'edit')
+    } else {
+      setEditor({ mode: 'add' })
+    }
+  }
+
   const onSubmit = async (data: { reminder: string }) => {
+    if (!editor) return
+
     if (!data.reminder) {
       setError('reminder', {
         type: 'required',
@@ -110,19 +119,32 @@ const remindersPage = () => {
       return
     }
     try {
-      await db.insert(reminders).values({
-        reminder: data.reminder,
-        created_at: new Date(),
-      })
+      if (editor.mode === 'edit') {
+        const result = await db
+          .update(reminders)
+          .set({ reminder: data.reminder })
+          .where(eq(reminders.id, editor.id))
+
+        if (result.changes === 0) {
+          setError('reminder', {
+            type: 'manual',
+            message: 'This note no longer exists',
+          })
+          return
+        }
+      } else {
+        await db.insert(reminders).values({
+          reminder: data.reminder,
+          created_at: new Date(),
+        })
+      }
       queryClient.invalidateQueries({
         queryKey: ['reminders'],
       })
-      reset()
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-      setShowAddModal(false)
-      Keyboard.dismiss()
+      closeEditor()
     } catch (error) {
-      console.error('Failed to insert reminder:', error)
+      console.error('Failed to save reminder:', error)
       setError('reminder', {
         type: 'manual',
         message: 'Failed to save reminder',
@@ -138,10 +160,10 @@ const remindersPage = () => {
     created_at: Date
   }) => {
     const title = reminderInfo.reminder.slice(0, 22) + '...'
-    // const title = format(reminderInfo.created_at, 'dd MMM yyyy')
-    const options = ['Delete', 'Cancel']
-    const destructiveButtonIndex = 0
-    const cancelButtonIndex = 1
+    const options = ['Edit', 'Delete', 'Cancel']
+    const editButtonIndex = 0
+    const destructiveButtonIndex = 1
+    const cancelButtonIndex = 2
     showActionSheetWithOptions(
       {
         title,
@@ -151,6 +173,13 @@ const remindersPage = () => {
       },
       (selectedIndex: number | undefined) => {
         switch (selectedIndex) {
+          case editButtonIndex:
+            reset(
+              { reminder: reminderInfo.reminder },
+              { keepDefaultValues: true },
+            )
+            setEditor({ mode: 'edit', id: reminderInfo.id })
+            break
           case destructiveButtonIndex:
             handleDeleteSingleReminder(reminderInfo.id)
             break
@@ -163,6 +192,9 @@ const remindersPage = () => {
 
   const handleDeleteSingleReminder = async (reminderId: number) => {
     await db.delete(reminders).where(eq(reminders.id, reminderId))
+    if (editor?.mode === 'edit' && editor.id === reminderId) {
+      closeEditor()
+    }
     queryClient.invalidateQueries({ queryKey: ['reminders'] })
     toast.custom(
       <View
@@ -204,19 +236,38 @@ const remindersPage = () => {
     <SafeAreaView
       style={{
         flex: 1,
-        backgroundColor: Colors.primary100,
-        padding: 10,
+        backgroundColor: Colors.primary50,
       }}
+      edges={['top', 'left', 'right']}
     >
-      <Tabs.Screen
-        options={{
-          headerLeft: () => (
+      {Platform.OS === 'ios' ? (
+        <>
+          <Stack.Toolbar placement="left">
+            <Stack.Toolbar.Button
+              disabled={isSubmitting}
+              tintColor={Colors.emerald800}
+              onPress={toggleEditor}
+            >
+              {editor ? 'Cancel' : 'Add'}
+            </Stack.Toolbar.Button>
+          </Stack.Toolbar>
+          <Stack.Toolbar placement="right">
+            <Stack.Toolbar.Button
+              tintColor={Colors.primary600}
+              onPress={() => router.dismiss()}
+            >
+              {i18n.t('options.closeBtn')}
+            </Stack.Toolbar.Button>
+          </Stack.Toolbar>
+        </>
+      ) : (
+        <View style={styles.header}>
+          <View style={styles.headerSide}>
             <Pressable
-              onPress={() => {
-                setShowAddModal((prev) => !prev)
-                Keyboard.isVisible() ? Keyboard.dismiss() : null
-              }}
-              style={styles.addBtn}
+              accessibilityRole="button"
+              disabled={isSubmitting}
+              onPress={toggleEditor}
+              style={styles.headerButton}
             >
               <Text
                 style={{
@@ -225,20 +276,20 @@ const remindersPage = () => {
                   fontSize: 18,
                 }}
               >
-                {showAddModal ? 'Cancel' : 'Add'}
+                {editor ? 'Cancel' : 'Add'}
               </Text>
             </Pressable>
-          ),
-          headerRight: () => (
+          </View>
+          <Text accessibilityRole="header" style={styles.headerTitle}>
+            notes
+          </Text>
+          <View style={[styles.headerSide, styles.headerRight]}>
             <Pressable
+              accessibilityRole="button"
               onPress={() => {
                 router.dismiss()
               }}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={styles.headerButton}
             >
               <Text
                 style={{
@@ -249,115 +300,150 @@ const remindersPage = () => {
                 {i18n.t('options.closeBtn')}
               </Text>
             </Pressable>
-          ),
-        }}
-      />
-      <TouchableWithoutFeedback
-        onPress={() => {
-          Keyboard.dismiss()
-          setShowAddModal(false)
-        }}
-      >
-        <View style={{ flex: 1 }}>
-          <Animated.View style={animatedStyle}>
-            {errors['reminder'] && (
-              <Text style={styles.errorText}>
-                {errors['reminder']?.message?.toString()}
-              </Text>
-            )}
-            <Controller
-              control={control}
-              name="reminder"
-              render={({ field: { value, onChange, onBlur } }) => (
-                <TextInput
-                  ref={inputRef}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  placeholder="notes or reminders"
-                  placeholderTextColor={Colors.primary200}
-                  autoComplete="off"
-                  autoCorrect={true}
-                  autoCapitalize="sentences"
-                  selectionColor={Colors.primary950}
-                  style={styles.input}
-                  multiline
-                  numberOfLines={4}
-                />
+          </View>
+        </View>
+      )}
+      <SafeAreaView edges={['bottom']} style={styles.body}>
+        <TouchableWithoutFeedback
+          onPress={() => {
+            if (isSubmitting) return
+            if (editor?.mode === 'add') {
+              closeEditor(false)
+            } else {
+              Keyboard.dismiss()
+            }
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <Animated.View
+              style={animatedStyle}
+              pointerEvents={editor ? 'auto' : 'none'}
+            >
+              {errors['reminder'] && (
+                <Text style={styles.errorText}>
+                  {errors['reminder']?.message?.toString()}
+                </Text>
               )}
-            />
-            <Pressable
-              onPress={handleSubmit(onSubmit)}
-              style={styles.submitBtn}
-            >
-              <Text
-                style={{
-                  color: Colors.white,
-                  fontFamily: 'IBM-Regular',
-                  fontSize: 14,
-                }}
+              <Controller
+                control={control}
+                name="reminder"
+                render={({ field: { value, onChange, onBlur } }) => (
+                  <TextInput
+                    ref={inputRef}
+                    editable={!isSubmitting}
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    placeholder="notes or reminders"
+                    placeholderTextColor={Colors.primary200}
+                    autoComplete="off"
+                    autoCorrect={true}
+                    autoCapitalize="sentences"
+                    selectionColor={Colors.primary950}
+                    style={styles.input}
+                    multiline
+                    numberOfLines={4}
+                  />
+                )}
+              />
+              <Pressable
+                onPress={handleSubmit(onSubmit)}
+                disabled={isSubmitting}
+                style={styles.submitBtn}
               >
-                Submit
-              </Text>
-            </Pressable>
-          </Animated.View>
-          {remindersData && remindersData.length > 0 ? (
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ paddingBottom: 15, marginTop: 5 }}
-            >
-              {remindersData?.map((reminder) => (
-                <Pressable
-                  key={reminder.id}
-                  style={styles.reminderItem}
-                  onLongPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid)
-                    handleActionSheet(reminder)
+                <Text
+                  style={{
+                    color: Colors.white,
+                    fontFamily: 'IBM-Regular',
+                    fontSize: 14,
                   }}
                 >
-                  <Text style={styles.reminderItemDate}>
-                    {format(
-                      new Date(reminder.created_at),
-                      'dd MMM yyyy | HH:mm',
-                    )}
-                  </Text>
-                  <Text style={styles.reminderItemTxt}>
-                    {reminder.reminder}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          ) : (
-            <Text
-              style={{
-                fontFamily: 'IBM-Regular',
-                fontSize: 18,
-                textAlign: 'center',
-                color: Colors.primary500,
-              }}
-            >
-              No reminders found. Add one now.
-            </Text>
-          )}
-        </View>
-      </TouchableWithoutFeedback>
+                  {editor?.mode === 'edit' ? 'Save' : 'Submit'}
+                </Text>
+              </Pressable>
+            </Animated.View>
+            {remindersData && remindersData.length > 0 ? (
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ paddingBottom: 15, marginTop: 5 }}
+              >
+                {remindersData?.map((reminder) => (
+                  <Pressable
+                    key={reminder.id}
+                    disabled={isSubmitting}
+                    style={styles.reminderItem}
+                    onLongPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid)
+                      handleActionSheet(reminder)
+                    }}
+                  >
+                    <Text style={styles.reminderItemDate}>
+                      {format(
+                        new Date(reminder.created_at),
+                        'dd MMM yyyy | HH:mm',
+                      )}
+                    </Text>
+                    <Text style={styles.reminderItemTxt}>
+                      {reminder.reminder}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            ) : (
+              <Text
+                style={{
+                  fontFamily: 'IBM-Regular',
+                  fontSize: 18,
+                  textAlign: 'center',
+                  color: Colors.primary500,
+                }}
+              >
+                No reminders found. Add one now.
+              </Text>
+            )}
+          </View>
+        </TouchableWithoutFeedback>
+      </SafeAreaView>
     </SafeAreaView>
   )
 }
 
 export default remindersPage
 const styles = StyleSheet.create({
-  addBtn: {
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    marginVertical: -8,
+  header: {
     flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 56,
+    paddingHorizontal: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.primary200,
+  },
+  headerSide: {
+    flex: 1,
+    alignItems: 'flex-start',
+  },
+  headerRight: {
+    alignItems: 'flex-end',
+  },
+  headerButton: {
+    minWidth: 44,
+    minHeight: 44,
+    maxWidth: '100%',
+    paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 100,
     backgroundColor: Colors.white,
-    // borderWidth: 1,
-    // borderColor: Colors.primary900,
+  },
+  headerTitle: {
+    color: Colors.primary600,
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  body: {
+    flex: 1,
+    backgroundColor: Colors.primary100,
+    padding: 10,
   },
   input: {
     fontFamily: 'IBM-Regular',

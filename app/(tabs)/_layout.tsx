@@ -2,7 +2,6 @@ import { Tabs } from 'expo-router'
 import { Colors } from '@/constants/Colors'
 import { Platform, Dimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import * as Haptics from 'expo-haptics'
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5'
 import FontAwesome from '@expo/vector-icons/FontAwesome'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
@@ -18,11 +17,6 @@ const TabsLayout = () => {
   return (
     <Tabs
       key={lang}
-      screenListeners={{
-        tabPress: () => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid)
-        },
-      }}
       screenOptions={{
         headerShown: true,
         tabBarShowLabel: true,

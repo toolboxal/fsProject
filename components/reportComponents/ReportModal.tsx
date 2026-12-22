@@ -27,7 +27,7 @@ import { useTranslations } from '@/app/_layout'
 import { enUS, es, ja, zhCN, ptBR, fr, ko } from 'date-fns/locale'
 import useMyStore from '@/store/store'
 import { ArrowRight } from 'lucide-react-native'
-import * as DropdownMenu from 'zeego/dropdown-menu'
+import ReportDropdown from './ReportDropdown'
 import DurationPicker from './DurationPicker'
 import CountPicker from './CountPicker'
 import convertFloatToTime from '@/utils/convertFloatToTime'
@@ -239,9 +239,7 @@ const ModalForm = ({ modalVisible, setModalVisible, svcYrs }: ModalProps) => {
                   themeVariant="light"
                   minimumDate={new Date(svcYrs.previousYr, 8, 1)}
                   maximumDate={today}
-                  onChange={(event, date) => {
-                    setDatePick(date || new Date())
-                  }}
+                  onValueChange={(_, date) => setDatePick(date)}
                   style={{
                     marginVertical: -30,
                     transform: [{ scale: 0.8 }],
@@ -256,10 +254,11 @@ const ModalForm = ({ modalVisible, setModalVisible, svcYrs }: ModalProps) => {
                   themeVariant="light"
                   // minimumDate={startOfMonth(today)}
                   maximumDate={today}
-                  onChange={(event, date) => {
+                  onValueChange={(_, date) => {
                     setOpenPicker(false)
-                    setDatePick(date || new Date())
+                    setDatePick(date)
                   }}
+                  onDismiss={() => setOpenPicker(false)}
                 />
               )}
               <View
@@ -443,29 +442,21 @@ const ModalForm = ({ modalVisible, setModalVisible, svcYrs }: ModalProps) => {
                               </View>
                             </Pressable>
                           ) : (
-                            <DropdownMenu.Root>
-                              <DropdownMenu.Trigger>
-                                <View style={styles.triggerContainer}>
-                                  <Text style={styles.triggerTxt}>
-                                    {getFsTypeLabel(fsType)}
-                                  </Text>
-                                </View>
-                              </DropdownMenu.Trigger>
-                              <DropdownMenu.Content>
-                                {fsTypeList.map((type) => (
-                                  <DropdownMenu.Item
-                                    key={type.type}
-                                    onSelect={() =>
-                                      setFsType(type.type as TFormData['type'])
-                                    }
-                                  >
-                                    <DropdownMenu.ItemTitle>
-                                      {type.label}
-                                    </DropdownMenu.ItemTitle>
-                                  </DropdownMenu.Item>
-                                ))}
-                              </DropdownMenu.Content>
-                            </DropdownMenu.Root>
+                            <ReportDropdown
+                              actions={fsTypeList.map((type) => ({
+                                id: type.type,
+                                title: type.label,
+                              }))}
+                              onSelect={(id) =>
+                                setFsType(id as TFormData['type'])
+                              }
+                            >
+                              <View style={styles.triggerContainer}>
+                                <Text style={styles.triggerTxt}>
+                                  {getFsTypeLabel(fsType)}
+                                </Text>
+                              </View>
+                            </ReportDropdown>
                           )}
                         </View>
                       </View>
@@ -689,7 +680,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
   },
   customPickerOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',

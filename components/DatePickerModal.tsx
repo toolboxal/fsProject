@@ -1,7 +1,5 @@
 import { Colors } from '@/constants/Colors'
-import DateTimePicker, {
-  type DateTimePickerEvent,
-} from '@react-native-community/datetimepicker'
+import DateTimePicker from '@react-native-community/datetimepicker'
 import {
   Modal,
   Platform,
@@ -25,15 +23,6 @@ const DatePickerModal = ({
   setInitialVisit,
 }: Props) => {
   const colorScheme = useColorScheme()
-
-  const onDateChange = (
-    event: DateTimePickerEvent,
-    selectedDate: Date | undefined,
-  ) => {
-    if (selectedDate) {
-      setInitialVisit(selectedDate)
-    }
-  }
 
   return (
     <Modal
@@ -61,7 +50,8 @@ const DatePickerModal = ({
             mode="date"
             display={Platform.OS === 'ios' ? 'inline' : 'calendar'}
             value={initialVisit || new Date()}
-            onChange={onDateChange}
+            onValueChange={(_, selectedDate) => setInitialVisit(selectedDate)}
+            onDismiss={() => setShowDatePicker(false)}
             accentColor={Colors.emerald500}
             textColor={'black'}
             style={[
@@ -73,7 +63,7 @@ const DatePickerModal = ({
                     : Colors.emerald100,
               },
             ]}
-            themeVariant={colorScheme || 'light'}
+            themeVariant={colorScheme === 'dark' ? 'dark' : 'light'}
           />
         </Pressable>
       </Animated.View>

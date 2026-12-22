@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   ActivityIndicator,
   Alert,
   Pressable,
@@ -317,439 +316,426 @@ const EditPageForm = ({ person }: EditPageFormProps) => {
   // console.log('edit Page', person)
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      {/* <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={{
-          flex: 1,
-          backgroundColor: Colors.primary50,
-        }}
-      > */}
+    <View style={styles.page}>
       <StatusBar barStyle={'dark-content'} />
 
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: Colors.primary50,
-          // paddingTop: 20,
-        }}
+      <ScrollView
+        style={styles.scrollViewContainer}
+        contentContainerStyle={styles.scrollContent}
+        contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
       >
-        <ScrollView
-          style={styles.scrollViewContainer}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={styles.twoColumnsContainer}>
-            <Controller
-              control={control}
-              name="unit"
-              render={({ field: { value, onChange, onBlur } }) => (
-                <TextInputComponent
-                  value={value.toUpperCase()}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  label={i18n.t('form.houseLabel')}
-                  placeholderText="unit"
-                  extraStyles={{
-                    width: 110,
-                  }}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name="block"
-              render={({ field: { value, onChange, onBlur } }) => (
-                <TextInputComponent
-                  value={value.toUpperCase()}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  label={i18n.t('form.aptLabel')}
-                  placeholderText="blk no."
-                  extraStyles={{
-                    width: 110,
-                  }}
-                />
-              )}
-            />
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              style={{
-                padding: 6,
-                paddingHorizontal: 10,
-                backgroundColor: Colors.primary900,
-                borderRadius: 8,
-                alignSelf: 'flex-end',
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 5,
-                shadowColor: '#000',
-                shadowOffset: { width: 2, height: 2 },
-                shadowOpacity: 0.3,
-                shadowRadius: 5,
-                elevation: 5,
-                minWidth: 80,
-              }}
-              onPress={handleNewAddress}
-            >
-              <FontAwesome6
-                name="location-arrow"
-                size={20}
-                color={Colors.primary100}
-              />
-              <Text
-                style={{
-                  fontFamily: 'IBM-SemiBold',
-                  fontSize: 14,
-                  color: Colors.primary100,
-                  textAlign: 'center',
-                }}
-              >
-                {i18n.t('form.updateMapLabel')}
-              </Text>
-            </TouchableOpacity>
-          </View>
+        <View style={styles.twoColumnsContainer}>
           <Controller
             control={control}
-            name="street"
+            name="unit"
             render={({ field: { value, onChange, onBlur } }) => (
               <TextInputComponent
-                value={value}
+                value={value.toUpperCase()}
                 onChangeText={onChange}
                 onBlur={onBlur}
-                label={i18n.t('form.streetLabel')}
-                placeholderText="kingdom ave."
+                label={i18n.t('form.houseLabel')}
+                placeholderText="unit"
                 extraStyles={{
-                  width: '100%',
+                  width: 110,
                 }}
               />
             )}
           />
-          <Text
-            style={{ fontFamily: 'IBM-Regular', fontSize: 12, marginTop: 1 }}
-          >
-            Press 'Update Map' button whenever you manually change street
-            address or apartment for mapping to be accurate.
-          </Text>
-          <View
-            style={{
-              height: 250,
-              marginTop: 10,
-              borderRadius: 10,
-              overflow: 'hidden',
-              pointerEvents: 'none',
-            }}
-          >
-            <WebView
-              style={{ height: '100%' }}
-              originWhitelist={['*']}
-              source={{ html: htmlContent }}
-              startInLoadingState
-              renderLoading={() => (
-                <View style={{ height: '100%' }}>
-                  <ActivityIndicator
-                    size={'small'}
-                    color={Colors.emerald500}
-                    style={{ height: '100%' }}
-                  />
-                </View>
-              )}
-            />
-          </View>
-          <View style={styles.twoColumnsContainer}>
-            <View style={{ flexDirection: 'column', gap: 1 }}>
-              <Controller
-                control={control}
-                name="name"
-                render={({ field: { value, onChange, onBlur } }) => (
-                  <TextInputComponent
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    label={i18n.t('form.nameLabel')}
-                    placeholderText="nicodemus"
-                    extraStyles={{
-                      width: 200,
-                    }}
-                  />
-                )}
+          <Controller
+            control={control}
+            name="block"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <TextInputComponent
+                value={value.toUpperCase()}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                label={i18n.t('form.aptLabel')}
+                placeholderText="blk no."
+                extraStyles={{
+                  width: 110,
+                }}
               />
-              {errors['name'] && (
-                <Text style={styles.errorText}>
-                  {errors['name']?.message?.toString()}
-                </Text>
-              )}
-            </View>
-            {/* <Controller
+            )}
+          />
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            style={{
+              padding: 6,
+              paddingHorizontal: 10,
+              backgroundColor: Colors.primary900,
+              borderRadius: 8,
+              alignSelf: 'flex-end',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 5,
+              shadowColor: '#000',
+              shadowOffset: { width: 2, height: 2 },
+              shadowOpacity: 0.3,
+              shadowRadius: 5,
+              elevation: 5,
+              minWidth: 80,
+            }}
+            onPress={handleNewAddress}
+          >
+            <FontAwesome6
+              name="location-arrow"
+              size={20}
+              color={Colors.primary100}
+            />
+            <Text
+              style={{
+                fontFamily: 'IBM-SemiBold',
+                fontSize: 14,
+                color: Colors.primary100,
+                textAlign: 'center',
+              }}
+            >
+              {i18n.t('form.updateMapLabel')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <Controller
+          control={control}
+          name="street"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <TextInputComponent
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              label={i18n.t('form.streetLabel')}
+              placeholderText="kingdom ave."
+              extraStyles={{
+                width: '100%',
+              }}
+            />
+          )}
+        />
+        <Text
+          style={{ fontFamily: 'IBM-Regular', fontSize: 12, marginTop: 1 }}
+        >
+          Press 'Update Map' button whenever you manually change street
+          address or apartment for mapping to be accurate.
+        </Text>
+        <View
+          style={{
+            height: 250,
+            marginTop: 10,
+            borderRadius: 10,
+            overflow: 'hidden',
+            pointerEvents: 'none',
+          }}
+        >
+          <WebView
+            style={{ height: '100%' }}
+            originWhitelist={['*']}
+            source={{ html: htmlContent }}
+            startInLoadingState
+            renderLoading={() => (
+              <View style={{ height: '100%' }}>
+                <ActivityIndicator
+                  size={'small'}
+                  color={Colors.emerald500}
+                  style={{ height: '100%' }}
+                />
+              </View>
+            )}
+          />
+        </View>
+        <View style={styles.twoColumnsContainer}>
+          <View style={{ flexDirection: 'column', gap: 1 }}>
+            <Controller
               control={control}
-              name="date"
+              name="name"
               render={({ field: { value, onChange, onBlur } }) => (
                 <TextInputComponent
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
-                  label={i18n.t('form.dateLabel')}
-                  placeholderText=""
+                  label={i18n.t('form.nameLabel')}
+                  placeholderText="nicodemus"
                   extraStyles={{
-                    width: 130,
+                    width: 200,
                   }}
                 />
               )}
-            /> */}
-            <Pressable
-              onPress={() => setShowDatePicker(true)}
-              style={{
-                flexDirection: 'column',
-                // justifyContent: 'space-between',
-                alignItems: 'flex-start',
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: 'IBM-Regular',
-                  color: Colors.primary900,
-                  paddingLeft: 3,
-                  fontSize: 16,
-                  marginBottom: 3,
-                }}
-              >
-                initial visit
+            />
+            {errors['name'] && (
+              <Text style={styles.errorText}>
+                {errors['name']?.message?.toString()}
               </Text>
-              <View
-                style={{
-                  borderWidth: 1,
-                  borderColor: Colors.primary400,
-                  borderRadius: 5,
-                  paddingHorizontal: 12,
-                  paddingVertical: 7,
-                  backgroundColor: Colors.emerald50,
+            )}
+          </View>
+          {/* <Controller
+            control={control}
+            name="date"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <TextInputComponent
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                label={i18n.t('form.dateLabel')}
+                placeholderText=""
+                extraStyles={{
                   width: 130,
                 }}
-              >
-                <Text
-                  style={[
-                    {
-                      fontFamily: 'IBM-Medium',
-                      fontSize: 17,
-                      color: Colors.primary900,
-                    },
-                  ]}
-                >
-                  {format(initialVisit, 'dd MMM yyyy')}
-                </Text>
-              </View>
-            </Pressable>
-            <DatePickerModal
-              showDatePicker={showDatePicker}
-              setShowDatePicker={setShowDatePicker}
-              initialVisit={initialVisit}
-              setInitialVisit={setInitialVisit}
-            />
-          </View>
-          <Text style={styles.contactLabel}>{i18n.t('form.contactLabel')}</Text>
-          <PhoneInput
-            value={contactValue}
-            defaultCountry={(countryCallingCode || regionCode) as any}
-            placeholder="phone no."
-            onChangePhoneNumber={(phoneNumber) => setContactValue(phoneNumber)}
-            selectedCountry={selectedCountry}
-            onChangeSelectedCountry={(selectedCountry) =>
-              setSelectedCountry(selectedCountry)
-            }
-            phoneInputStyles={{
-              container: {
-                borderWidth: 1,
-                borderColor: Colors.primary400,
-                backgroundColor: Colors.emerald50,
-                marginBottom: 10,
-                borderRadius: 5,
-              },
-              flagContainer: {
-                backgroundColor: Colors.emerald50,
-              },
-            }}
-          />
-          <Controller
-            control={control}
-            name="publications"
-            render={({ field: { value, onChange, onBlur } }) => (
-              <TextInputComponent
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                label={i18n.t('form.pubLabel')}
-                placeholderText="stopped at lff lesson3 pt5"
-                extraStyles={{ width: '100%' }}
               />
             )}
-          />
-          <Controller
-            control={control}
-            name="remarks"
-            render={({ field: { value, onChange, onBlur } }) => (
-              <TextInputComponent
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                label={i18n.t('form.remarksLabel')}
-                placeholderText="....."
-                extraStyles={{
-                  width: '100%',
-                  height: 140,
-                }}
-                multiline={true}
-              />
-            )}
-          />
-
-          <Text style={styles.label}>{i18n.t('form.labelTags')}</Text>
-          <View
+          /> */}
+          <Pressable
+            onPress={() => setShowDatePicker(true)}
             style={{
-              flexDirection: 'row',
-              gap: 6,
-              alignItems: 'center',
-              marginBottom: 7,
-              // backgroundColor: Colors.primary100,
-              // borderWidth: StyleSheet.hairlineWidth,
-              // borderColor: Colors.primary700,
-              // borderRadius: 5,
-              padding: 5,
+              flexDirection: 'column',
+              // justifyContent: 'space-between',
+              alignItems: 'flex-start',
             }}
           >
-            <Pressable
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-                setOpenTagModal(true)
+            <Text
+              style={{
+                fontFamily: 'IBM-Regular',
+                color: Colors.primary900,
+                paddingLeft: 3,
+                fontSize: 16,
+                marginBottom: 3,
               }}
             >
-              <Entypo name="circle-with-plus" size={24} color="black" />
-            </Pressable>
-            {tags?.length === 0 ? (
-              <Text
-                style={{
-                  color: Colors.primary600,
-                  fontFamily: 'IBM-Regular',
-                }}
-              >
-                {i18n.t('form.noTagText')}
-              </Text>
-            ) : (
-              <FlatList
-                style={{
-                  padding: 3,
-                  borderRadius: 10,
-                }}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                data={tags}
-                renderItem={({ item }) => (
-                  <Pressable
-                    key={item.id}
-                    style={[
-                      styles.tag,
-                      selectedTags.includes(item.id) && {
-                        backgroundColor: Colors.emerald900,
-                        borderColor: Colors.emerald900,
-                      },
-                    ]}
-                    onPress={() => {
-                      setSelectedTags((prev) => {
-                        if (prev.includes(item.id)) {
-                          return prev.filter((id) => id !== item.id)
-                        } else {
-                          return [...prev, item.id]
-                        }
-                      })
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.tagText,
-                        selectedTags.includes(item.id) && {
-                          color: Colors.white,
-                        },
-                      ]}
-                    >
-                      {item.tagName}
-                    </Text>
-                  </Pressable>
-                )}
-              />
-            )}
-          </View>
-
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <View style={{ flexDirection: 'column', flex: 5 }}>
-              <Text style={styles.label}>
-                {i18n.t('form.labelContactable')}
-              </Text>
-              <View style={{ flexDirection: 'column', gap: 5 }}>
-                {statusOptions.map((option) => (
-                  <Pressable
-                    key={option.type}
-                    style={[
-                      styles.optionBox,
-                      option.type === status && {
-                        borderColor: option.color,
-                        backgroundColor: `${option.color}`,
-                      },
-                    ]}
-                    onPress={() => setStatus(option.type)}
-                  >
-                    <Text style={[styles.categoryOptionText]}>
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-            <View style={{ flexDirection: 'column', flex: 4 }}>
-              <Text style={styles.label}>{i18n.t('form.labelCategory')}</Text>
-              <View style={{ flexDirection: 'column', gap: 5 }}>
-                {categoryOptions.map((option) => (
-                  <Pressable
-                    key={option.value}
-                    style={[
-                      styles.optionBox,
-                      category === option.value && {
-                        borderColor: option.color,
-                        backgroundColor: `${option.color}`,
-                      },
-                    ]}
-                    onPress={() => setCategory(option.value)}
-                  >
-                    <Text
-                      style={[
-                        styles.categoryOptionText,
-                        category === option.value && { color: Colors.white },
-                      ]}
-                    >
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          </View>
-          <TouchableOpacity
-            style={styles.buttonStyle}
-            onPress={handleSubmit(submitPressed)}
-            activeOpacity={0.8}
-          >
-            <FontAwesome6 name="pen-to-square" size={22} color={Colors.white} />
-            <Text style={styles.buttonText}>
-              {i18n.t('editForm.saveLabel')}
+              initial visit
             </Text>
-          </TouchableOpacity>
-        </ScrollView>
-        <FormTagModal
-          openTagModal={openTagModal}
-          setOpenTagModal={setOpenTagModal}
-          setSelectedTags={setSelectedTags}
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: Colors.primary400,
+                borderRadius: 5,
+                paddingHorizontal: 12,
+                paddingVertical: 7,
+                backgroundColor: Colors.emerald50,
+                width: 130,
+              }}
+            >
+              <Text
+                style={[
+                  {
+                    fontFamily: 'IBM-Medium',
+                    fontSize: 17,
+                    color: Colors.primary900,
+                  },
+                ]}
+              >
+                {format(initialVisit, 'dd MMM yyyy')}
+              </Text>
+            </View>
+          </Pressable>
+          <DatePickerModal
+            showDatePicker={showDatePicker}
+            setShowDatePicker={setShowDatePicker}
+            initialVisit={initialVisit}
+            setInitialVisit={setInitialVisit}
+          />
+        </View>
+        <Text style={styles.contactLabel}>{i18n.t('form.contactLabel')}</Text>
+        <PhoneInput
+          value={contactValue}
+          defaultCountry={(countryCallingCode || regionCode) as any}
+          placeholder="phone no."
+          onChangePhoneNumber={(phoneNumber) => setContactValue(phoneNumber)}
+          selectedCountry={selectedCountry}
+          onChangeSelectedCountry={(selectedCountry) =>
+            setSelectedCountry(selectedCountry)
+          }
+          phoneInputStyles={{
+            container: {
+              borderWidth: 1,
+              borderColor: Colors.primary400,
+              backgroundColor: Colors.emerald50,
+              marginBottom: 10,
+              borderRadius: 5,
+            },
+            flagContainer: {
+              backgroundColor: Colors.emerald50,
+            },
+          }}
         />
-      </View>
-      {/* </KeyboardAvoidingView> */}
-    </SafeAreaView>
+        <Controller
+          control={control}
+          name="publications"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <TextInputComponent
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              label={i18n.t('form.pubLabel')}
+              placeholderText="stopped at lff lesson3 pt5"
+              extraStyles={{ width: '100%' }}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="remarks"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <TextInputComponent
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              label={i18n.t('form.remarksLabel')}
+              placeholderText="....."
+              extraStyles={{
+                width: '100%',
+                height: 140,
+              }}
+              multiline={true}
+            />
+          )}
+        />
+
+        <Text style={styles.label}>{i18n.t('form.labelTags')}</Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: 6,
+            alignItems: 'center',
+            marginBottom: 7,
+            // backgroundColor: Colors.primary100,
+            // borderWidth: StyleSheet.hairlineWidth,
+            // borderColor: Colors.primary700,
+            // borderRadius: 5,
+            padding: 5,
+          }}
+        >
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+              setOpenTagModal(true)
+            }}
+          >
+            <Entypo name="circle-with-plus" size={24} color="black" />
+          </Pressable>
+          {tags?.length === 0 ? (
+            <Text
+              style={{
+                color: Colors.primary600,
+                fontFamily: 'IBM-Regular',
+              }}
+            >
+              {i18n.t('form.noTagText')}
+            </Text>
+          ) : (
+            <FlatList
+              style={{
+                padding: 3,
+                borderRadius: 10,
+              }}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              data={tags}
+              renderItem={({ item }) => (
+                <Pressable
+                  key={item.id}
+                  style={[
+                    styles.tag,
+                    selectedTags.includes(item.id) && {
+                      backgroundColor: Colors.emerald900,
+                      borderColor: Colors.emerald900,
+                    },
+                  ]}
+                  onPress={() => {
+                    setSelectedTags((prev) => {
+                      if (prev.includes(item.id)) {
+                        return prev.filter((id) => id !== item.id)
+                      } else {
+                        return [...prev, item.id]
+                      }
+                    })
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.tagText,
+                      selectedTags.includes(item.id) && {
+                        color: Colors.white,
+                      },
+                    ]}
+                  >
+                    {item.tagName}
+                  </Text>
+                </Pressable>
+              )}
+            />
+          )}
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flexDirection: 'column', flex: 5 }}>
+            <Text style={styles.label}>
+              {i18n.t('form.labelContactable')}
+            </Text>
+            <View style={{ flexDirection: 'column', gap: 5 }}>
+              {statusOptions.map((option) => (
+                <Pressable
+                  key={option.type}
+                  style={[
+                    styles.optionBox,
+                    option.type === status && {
+                      borderColor: option.color,
+                      backgroundColor: `${option.color}`,
+                    },
+                  ]}
+                  onPress={() => setStatus(option.type)}
+                >
+                  <Text style={[styles.categoryOptionText]}>
+                    {option.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+          <View style={{ flexDirection: 'column', flex: 4 }}>
+            <Text style={styles.label}>{i18n.t('form.labelCategory')}</Text>
+            <View style={{ flexDirection: 'column', gap: 5 }}>
+              {categoryOptions.map((option) => (
+                <Pressable
+                  key={option.value}
+                  style={[
+                    styles.optionBox,
+                    category === option.value && {
+                      borderColor: option.color,
+                      backgroundColor: `${option.color}`,
+                    },
+                  ]}
+                  onPress={() => setCategory(option.value)}
+                >
+                  <Text
+                    style={[
+                      styles.categoryOptionText,
+                      category === option.value && { color: Colors.white },
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        </View>
+        <TouchableOpacity
+          style={styles.buttonStyle}
+          onPress={handleSubmit(submitPressed)}
+          activeOpacity={0.8}
+        >
+          <FontAwesome6 name="pen-to-square" size={22} color={Colors.white} />
+          <Text style={styles.buttonText}>
+            {i18n.t('editForm.saveLabel')}
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
+      <FormTagModal
+        openTagModal={openTagModal}
+        setOpenTagModal={setOpenTagModal}
+        setSelectedTags={setSelectedTags}
+      />
+    </View>
   )
 }
 
@@ -769,19 +755,19 @@ const EditPage = () => {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.primary50 }}>
+      <View style={styles.page}>
         <ActivityIndicator
           size="large"
           color={Colors.emerald500}
           style={{ flex: 1 }}
         />
-      </SafeAreaView>
+      </View>
     )
   }
 
   if (!person) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.primary50 }}>
+      <View style={styles.page}>
         <View
           style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
         >
@@ -789,7 +775,7 @@ const EditPage = () => {
             Record not found
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     )
   }
 
@@ -799,9 +785,16 @@ const EditPage = () => {
 export default EditPage
 
 const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+    backgroundColor: Colors.primary50,
+  },
   scrollViewContainer: {
     flex: 1,
+  },
+  scrollContent: {
     paddingHorizontal: 18,
+    paddingBottom: 96,
   },
   headerContainer: {
     width: '100%',
@@ -824,14 +817,12 @@ const styles = StyleSheet.create({
   buttonStyle: {
     width: '100%',
     padding: 15,
-    flex: 1,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
     borderRadius: 10,
     marginTop: 18,
-    marginBottom: 130,
     backgroundColor: Colors.primary900,
   },
   buttonText: {

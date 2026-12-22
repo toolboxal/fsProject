@@ -3,7 +3,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useLayoutEffect,
   useCallback,
 } from 'react'
 import {
@@ -13,11 +12,12 @@ import {
   Platform,
 } from 'react-native'
 import Text from '@/components/Text'
-import { useNavigation, useRouter, useFocusEffect } from 'expo-router'
+import { useRouter, useFocusEffect } from 'expo-router'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import * as Haptics from 'expo-haptics'
-import { FontAwesome6 } from '@expo/vector-icons'
+import NotesFloatingActionButton from '@/components/NotesFloatingActionButton'
 import { Colors } from '@/constants/Colors'
+import TabHeaderActions from '@/components/TabHeaderActions'
 import ModalForm from '@/components/reportComponents/ReportModal'
 import { db } from '@/drizzle/db'
 import { Report } from '@/drizzle/schema'
@@ -77,11 +77,10 @@ const currentSvcYr = () => {
 }
 
 const reportPage = () => {
-  const { bottom, top } = useSafeAreaInsets()
+  const { bottom } = useSafeAreaInsets()
   const [modalVisible, setModalVisible] = useState(false)
   const listRef = useRef<FlashListRef<ReportsListItem>>(null)
   const router = useRouter()
-  const navigation = useNavigation()
   const i18n = useTranslations()
   const lang = useMyStore((state) => state.language)
   const [headerMinimized, setHeaderMinimized] = useState(true)
@@ -203,41 +202,17 @@ const reportPage = () => {
     }
   }, [filteredData.length])
 
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerTitle: '',
-      headerShadowVisible: false,
-      headerStyle: {
-        backgroundColor: Colors.primary50,
-        height: top + 45,
-      },
-      headerLeft: () => (
-        <Pressable
-          style={styles.headerLeftBtn}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-            setModalVisible((prev) => !prev)
-          }}
-        >
-          <Text style={styles.btnTextLeft}>
-            {i18n.t('reports.tabHeaderLeft')}
-          </Text>
-        </Pressable>
-      ),
-      headerRight: () => (
-        <Pressable
-          style={styles.headerRightBtn}
-          onPress={() => {
-            router.navigate('/(options)/optionsPage')
-          }}
-        >
-          <Text style={styles.btnTextRight}>
-            {i18n.t('reports.tabHeaderRight')}
-          </Text>
-        </Pressable>
-      ),
-    })
-  }, [navigation, top, i18n, router])
+  const newReportLabel = i18n.t('reports.tabHeaderLeft')
+  const optionsLabel = i18n.t('reports.tabHeaderRight')
+
+  const openNewReport = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    setModalVisible(true)
+  }, [])
+
+  const openOptions = useCallback(() => {
+    router.navigate('/(options)/optionsPage')
+  }, [router])
 
   const renderItem = useCallback(
     ({ item }: { item: ReportsListItem }) => {
@@ -554,6 +529,12 @@ const reportPage = () => {
       collapsable={false}
       edges={Platform.OS === 'android' ? ['bottom'] : []}
     >
+      <TabHeaderActions
+        leftLabel={newReportLabel}
+        onLeftPress={openNewReport}
+        rightLabel={optionsLabel}
+        onRightPress={openOptions}
+      />
       <FlashList
         ref={listRef}
         data={listData}
@@ -585,33 +566,17 @@ const reportPage = () => {
         modalVisible={modalVisible}
         svcYrs={svcYrs}
       />
-      <Pressable
+      <NotesFloatingActionButton
         style={{
           position: 'absolute',
           bottom: fabBottom,
-          backgroundColor: Colors.emerald900,
-          borderRadius: 100,
-          borderWidth: 2,
-          borderColor: Colors.primary300,
-          opacity: 0.85,
-          width: 58,
-          height: 58,
           alignSelf: 'flex-end',
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
           marginRight: 10,
         }}
         onPress={() => {
           router.push('/remindersPage')
         }}
-      >
-        <FontAwesome6
-          name="pen-to-square"
-          size={24}
-          color={Colors.emerald400}
-        />
-      </Pressable>
+      />
     </SafeAreaView>
   )
 }
@@ -619,31 +584,6 @@ const reportPage = () => {
 export default reportPage
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.primary50 },
-  btnTextLeft: {
-    color: Colors.emerald800,
-    fontFamily: 'IBM-Medium',
-    fontSize: 18,
-    lineHeight: 20,
-  },
-  btnTextRight: {
-    color: Colors.emerald800,
-    fontFamily: 'IBM-Medium',
-    fontSize: 18,
-    lineHeight: 20,
-  },
-  headerLeftBtn: {
-    flexDirection: 'row',
-    gap: 3,
-    alignItems: 'center',
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    marginVertical: -8,
-  },
-  headerRightBtn: {
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    marginVertical: -8,
-  },
   stickyHeader: {
     backgroundColor: Colors.primary50,
     paddingVertical: 5,

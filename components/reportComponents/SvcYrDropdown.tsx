@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 import Text from '@/components/Text'
-import * as DropdownMenu from 'zeego/dropdown-menu'
+import ReportDropdown from './ReportDropdown'
 import Entypo from '@expo/vector-icons/Entypo'
 import { Colors } from '@/constants/Colors'
 import { useTranslations } from '@/app/_layout'
@@ -15,33 +15,26 @@ const SvcYrDropdown = ({ selectedYr, setItem, svcYrs }: Props) => {
   const i18n = useTranslations()
   return (
     <View style={styles.trigger}>
-      <DropdownMenu.Root>
-        <DropdownMenu.Trigger>
-          <View style={styles.triggerContainer}>
-            <Text style={styles.triggerTxt}>
-              {`${i18n.t('reports.dropDownTitle')}${selectedYr.toString()}`}
-            </Text>
-            <Entypo name="chevron-down" size={20} color={Colors.white} />
-          </View>
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Content>
-          <DropdownMenu.Item
-            key={i18n.t('reports.dropDownPrevious')}
-            onSelect={() => setItem(svcYrs.previousYr)}
-          >
-            <DropdownMenu.ItemTitle>previous</DropdownMenu.ItemTitle>
-          </DropdownMenu.Item>
-          <DropdownMenu.Item
-            key={i18n.t('reports.dropDownCurrent')}
-            onSelect={() => setItem(svcYrs.currentYr)}
-          >
-            <DropdownMenu.ItemTitle>
-              {/* {svcYrs.currentYr.toString()} */}
-              current
-            </DropdownMenu.ItemTitle>
-          </DropdownMenu.Item>
-        </DropdownMenu.Content>
-      </DropdownMenu.Root>
+      <ReportDropdown
+        actions={[
+          {
+            id: String(svcYrs.previousYr),
+            title: i18n.t('reports.dropDownPrevious'),
+          },
+          {
+            id: String(svcYrs.currentYr),
+            title: i18n.t('reports.dropDownCurrent'),
+          },
+        ]}
+        onSelect={(id) => setItem(Number(id))}
+      >
+        <View style={styles.triggerContainer}>
+          <Text style={styles.triggerTxt}>
+            {`${i18n.t('reports.dropDownTitle')}${selectedYr.toString()}`}
+          </Text>
+          <Entypo name="chevron-down" size={20} color={Colors.white} />
+        </View>
+      </ReportDropdown>
     </View>
   )
 }
