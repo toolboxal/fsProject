@@ -51,43 +51,49 @@ const PersonMapCallout = ({
     <View
       style={[
         styles.calloutContainer,
-        Platform.OS === 'ios' ? { maxHeight: 320 } : { flex: 1 },
+        Platform.OS === 'ios' ? styles.iosCallout : styles.androidCallout,
       ]}
     >
-      <View style={styles.calloutActionRow}>
-        <Pressable
-          style={styles.calloutActionBtn}
-          onPress={() => onFollowUp(person.id)}
-        >
-          <Text style={styles.calloutActionTxt}>
-            {i18n.t('detailsModal.actionFollowUp')}
-          </Text>
-        </Pressable>
-        <Pressable
-          style={styles.calloutActionBtn}
-          onPress={() => onEdit(person.id)}
-        >
-          <Text style={styles.calloutActionTxt}>
-            {i18n.t('detailsModal.actionEdit')}
-          </Text>
-        </Pressable>
-        <Pressable
-          style={styles.calloutActionBtn}
-          onPress={() => onShare(person.id)}
-        >
-          <Text style={styles.calloutActionTxt}>
-            {i18n.t('detailsModal.actionShare')}
-          </Text>
-        </Pressable>
-        <Pressable
-          style={styles.calloutActionBtn}
-          onPress={() => onDelete(person.id)}
-        >
-          <Text style={[styles.calloutActionTxt, { color: Colors.rose400 }]}>
-            {i18n.t('detailsModal.actionDelete')}
-          </Text>
-        </Pressable>
-      </View>
+      {Platform.OS === 'ios' && (
+        <View style={styles.calloutActionRow}>
+          <Pressable
+            style={styles.calloutActionBtn}
+            accessibilityRole="button"
+            onPress={() => onFollowUp(person.id)}
+          >
+            <Text style={styles.calloutActionTxt}>
+              {i18n.t('detailsModal.actionFollowUp')}
+            </Text>
+          </Pressable>
+          <Pressable
+            style={styles.calloutActionBtn}
+            accessibilityRole="button"
+            onPress={() => onEdit(person.id)}
+          >
+            <Text style={styles.calloutActionTxt}>
+              {i18n.t('detailsModal.actionEdit')}
+            </Text>
+          </Pressable>
+          <Pressable
+            style={styles.calloutActionBtn}
+            accessibilityRole="button"
+            onPress={() => onShare(person.id)}
+          >
+            <Text style={styles.calloutActionTxt}>
+              {i18n.t('detailsModal.actionShare')}
+            </Text>
+          </Pressable>
+          <Pressable
+            style={styles.calloutActionBtn}
+            accessibilityRole="button"
+            onPress={() => onDelete(person.id)}
+          >
+            <Text style={[styles.calloutActionTxt, { color: Colors.rose400 }]}>
+              {i18n.t('detailsModal.actionDelete')}
+            </Text>
+          </Pressable>
+        </View>
+      )}
       <View style={styles.topBar}>
         <Text style={styles.name}>{person.name || 'Unnamed Person'}</Text>
         <View
@@ -236,7 +242,7 @@ const PersonMapCallout = ({
         </Text>
       )}
       <ScrollView
-        style={{ flex: 1 }}
+        style={Platform.OS === 'ios' ? styles.iosScroll : styles.androidScroll}
         nestedScrollEnabled={true}
         showsVerticalScrollIndicator={true}
       >
@@ -286,8 +292,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     minWidth: 300,
     position: 'relative',
-    flex: 1,
   },
+  iosCallout: { flex: 1, maxHeight: 320 },
+  androidCallout: { width: 300, maxHeight: 320 },
+  iosScroll: { flex: 1 },
+  androidScroll: { flexGrow: 0, flexShrink: 1 },
   calloutActionRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',

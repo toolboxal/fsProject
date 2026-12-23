@@ -334,7 +334,11 @@ const ModalForm = ({ modalVisible, setModalVisible, svcYrs }: ModalProps) => {
                     </View>
 
                     <View
-                      style={{ flexDirection: 'row', gap: 10, marginTop: -10 }}
+                      style={{
+                        flexDirection: 'row',
+                        gap: 10,
+                        marginTop: Platform.OS === 'ios' ? -10 : 0,
+                      }}
                     >
                       <View style={[styles.inputContainers, { flex: 1 }]}>
                         <Text style={styles.label}>
@@ -414,7 +418,7 @@ const ModalForm = ({ modalVisible, setModalVisible, svcYrs }: ModalProps) => {
                       <View
                         style={[
                           styles.inputContainers,
-                          { flex: 1, marginTop: -10 },
+                          { flex: 1, marginTop: Platform.OS === 'ios' ? -10 : 0 },
                         ]}
                       >
                         <Text style={styles.label}>type</Text>

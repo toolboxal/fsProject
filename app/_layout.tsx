@@ -79,7 +79,12 @@ const RootLayout = () => {
   }, [router])
 
   const renderRecordBackButton = (label: string) => (
-    <Pressable onPress={goBackFromRecord} hitSlop={16}>
+    <Pressable
+      onPress={goBackFromRecord}
+      accessibilityRole="button"
+      style={{ minHeight: 48, paddingEnd: 16, justifyContent: 'center' }}
+      hitSlop={16}
+    >
       <Text
         style={{
           fontFamily: 'IBM-Regular',

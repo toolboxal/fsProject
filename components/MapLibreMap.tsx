@@ -12,6 +12,7 @@ import {
   MapView,
   Camera,
   PointAnnotation,
+  MarkerView,
   Callout,
   CameraRef,
 } from '@maplibre/maplibre-react-native'
@@ -26,7 +27,7 @@ import {
 } from '@/drizzle/schema'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors } from '@/constants/Colors'
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import { Fragment, useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { Ionicons } from '@expo/vector-icons'
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6'
 import * as Haptics from 'expo-haptics'
@@ -206,6 +207,7 @@ const MapLibreMap = () => {
     longitude: number
   } | null>(null)
   const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [selectedCalloutId, setSelectedCalloutId] = useState<number | null>(null)
   const setAddress = useMyStore((state) => state.setAddress)
   const setGeoCoords = useMyStore((state) => state.setGeoCoords)
   const mapFocusRequest = useMyStore((state) => state.mapFocusRequest)
@@ -334,7 +336,7 @@ const MapLibreMap = () => {
   }, [data])
 
   const toggleTagSelection = useCallback((tagId: string) => {
-    // console.log(tagId)
+    setSelectedCalloutId(null)
     setSelectedTags((prev) =>
       prev.includes(tagId)
         ? prev.filter((id) => id !== tagId)
@@ -396,6 +398,7 @@ const MapLibreMap = () => {
     }
 
     const { person, offset } = positioned
+    setSelectedCalloutId(null)
     setSelectedTags([])
     setCameraCenter({
       latitude: person.latitude! + offset[1],
@@ -552,52 +555,87 @@ const MapLibreMap = () => {
           const personStatus =
             person.status != null ? statusLookup[person.status] : undefined
 
-          return (
-            person.latitude &&
-            person.longitude && (
-              <PointAnnotation
-                key={`person-${person.id}-${markerFilterKey}`}
-                id={`person-${person.id}-${markerFilterKey}`}
-                coordinate={[
-                  person.longitude + offset[0],
-                  person.latitude + offset[1],
-                ]}
-                title={person.name || 'Unnamed Person'}
-              >
-                <Pressable
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft)
-                  }}
-                  style={[
-                    styles.personMarker,
-                    {
-                      backgroundColor:
-                        person.category === 'CA'
-                          ? Colors.emerald400
-                          : person.category === 'RV'
-                            ? Colors.emerald600
-                            : Colors.emerald900,
-                    },
-                  ]}
+          if (!person.latitude || !person.longitude) return null
+
+          const id = `person-${person.id}-${markerFilterKey}`
+          const coordinate = [
+            person.longitude + offset[0],
+            person.latitude + offset[1],
+          ]
+          const marker = (
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft)
+              }}
+              style={[
+                styles.personMarker,
+                {
+                  backgroundColor:
+                    person.category === 'CA'
+                      ? Colors.emerald400
+                      : person.category === 'RV'
+                        ? Colors.emerald600
+                        : Colors.emerald900,
+                },
+              ]}
+            >
+              <Text style={styles.personMarkerText}>{person.category}</Text>
+            </Pressable>
+          )
+          const callout = (
+            <PersonMapCallout
+              person={person}
+              sortedFollowUps={sortedFollowUps}
+              personStatus={personStatus}
+              onEdit={handleCalloutEdit}
+              onShare={handleCalloutShare}
+              onFollowUp={openDetailsFollowUp}
+              onDelete={handleCalloutDelete}
+              onNavigate={openMapsForNavigation}
+              onCall={handleCalling}
+              onWhatsApp={openWhatsApp}
+            />
+          )
+
+          if (Platform.OS === 'android') {
+            return (
+              <Fragment key={id}>
+                <PointAnnotation
+                  id={id}
+                  coordinate={coordinate}
+                  title={person.name || 'Unnamed Person'}
+                  onSelected={() => setSelectedCalloutId(person.id)}
+                  onDeselected={() =>
+                    setSelectedCalloutId((previous) =>
+                      previous === person.id ? null : previous,
+                    )
+                  }
                 >
-                  <Text style={styles.personMarkerText}>{person.category}</Text>
-                </Pressable>
-                <Callout title={person.name || 'Unnamed Person'}>
-                  <PersonMapCallout
-                    person={person}
-                    sortedFollowUps={sortedFollowUps}
-                    personStatus={personStatus}
-                    onEdit={handleCalloutEdit}
-                    onShare={handleCalloutShare}
-                    onFollowUp={openDetailsFollowUp}
-                    onDelete={handleCalloutDelete}
-                    onNavigate={openMapsForNavigation}
-                    onCall={handleCalling}
-                    onWhatsApp={openWhatsApp}
-                  />
-                </Callout>
-              </PointAnnotation>
+                  {marker}
+                </PointAnnotation>
+                {selectedCalloutId === person.id && (
+                  <MarkerView coordinate={coordinate} anchor={{ x: 0.5, y: 1 }}>
+                    <View style={styles.androidCalloutAnchor} collapsable={false}>
+                      {callout}
+                    </View>
+                  </MarkerView>
+                )}
+              </Fragment>
             )
+          }
+
+          return (
+            <PointAnnotation
+              key={id}
+              id={id}
+              coordinate={coordinate}
+              title={person.name || 'Unnamed Person'}
+            >
+              {marker}
+              <Callout title={person.name || 'Unnamed Person'}>
+                {callout}
+              </Callout>
+            </PointAnnotation>
           )
         })}
       </MapView>
@@ -903,6 +941,10 @@ const styles = StyleSheet.create({
     zIndex: 100,
     borderWidth: 1,
     borderColor: Colors.white,
+  },
+  androidCalloutAnchor: {
+    width: 300,
+    paddingBottom: 14,
   },
   personMarker: {
     padding: 4,

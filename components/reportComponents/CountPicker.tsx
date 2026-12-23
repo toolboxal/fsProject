@@ -44,12 +44,12 @@ export default CountPicker
 const styles = StyleSheet.create({
   container: {
     width: 90,
-    marginVertical: Platform.OS === 'ios' ? -15 : -4,
-    overflow: 'hidden',
+    marginVertical: Platform.OS === 'ios' ? -15 : 0,
+    overflow: Platform.OS === 'ios' ? 'hidden' : 'visible',
   },
   picker: {
     width: '100%',
-    height: Platform.OS === 'ios' ? 88 : 40,
+    height: Platform.OS === 'ios' ? 88 : 56,
     marginTop: Platform.OS === 'ios' ? -6 : 0,
     ...(Platform.OS === 'android' ? { color: Colors.primary950 } : {}),
   },
